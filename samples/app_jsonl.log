@@ -1,0 +1,11 @@
+{"timestamp":"2026-12-30T08:15:01Z","level":"INFO","ip":"10.0.0.14","user":"maya","action":"login_success","message":"User signed in successfully"}
+{"timestamp":"2026-12-30T08:15:18Z","level":"WARN","ip":"198.51.100.90","user":"admin","action":"login_failed","message":"Invalid password provided"}
+{"timestamp":"2026-12-30T08:15:21Z","level":"WARN","ip":"198.51.100.90","user":"admin","action":"login_failed","message":"Invalid password provided"}
+{"timestamp":"2026-12-30T08:15:25Z","level":"WARN","ip":"198.51.100.90","user":"admin","action":"login_failed","message":"Invalid password provided"}
+{"timestamp":"2026-12-30T08:15:28Z","level":"WARN","ip":"198.51.100.90","user":"admin","action":"login_failed","message":"Invalid password provided"}
+{"timestamp":"2026-12-30T08:15:31Z","level":"WARN","ip":"198.51.100.90","user":"admin","action":"login_failed","message":"Invalid password provided"}
+{"timestamp":"2026-12-30T08:16:05Z","level":"ERROR","ip":"10.0.0.5","path":"/api/payments","status":500,"message":"Database connection pool exhausted"}
+{"timestamp":"2026-12-30T08:16:12Z","level":"ERROR","ip":"10.0.0.5","path":"/api/payments","status":500,"message":"Database timeout while creating invoice"}
+{"timestamp":"2026-12-30T08:16:20Z","level":"CRITICAL","ip":"10.0.0.5","path":"/api/checkout","status":503,"message":"Primary cache node unreachable"}
+{"timestamp":"2026-12-30T08:16:29Z","level":"ERROR","ip":"10.0.0.5","path":"/api/checkout","status":503,"message":"Circuit breaker opened for billing service"}
+{"timestamp":"2026-12-30T08:17:02Z","level":"INFO","ip":"10.0.0.14","user":"maya","path":"/dashboard","status":200,"message":"Dashboard rendered"}

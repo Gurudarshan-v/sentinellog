@@ -1,0 +1,13 @@
+Dec 30 08:10:02 web-01 sshd[1042]: Accepted publickey for alice from 10.0.0.12 port 51234 ssh2
+Dec 30 08:11:10 web-01 sshd[1100]: Failed password for invalid user admin from 203.0.113.55 port 44100 ssh2
+Dec 30 08:11:13 web-01 sshd[1101]: Failed password for invalid user admin from 203.0.113.55 port 44102 ssh2
+Dec 30 08:11:16 web-01 sshd[1102]: Failed password for root from 203.0.113.55 port 44105 ssh2
+Dec 30 08:11:19 web-01 sshd[1103]: Failed password for root from 203.0.113.55 port 44109 ssh2
+Dec 30 08:11:22 web-01 sshd[1104]: Failed password for deploy from 203.0.113.55 port 44112 ssh2
+Dec 30 08:11:26 web-01 sshd[1105]: Failed password for deploy from 203.0.113.55 port 44118 ssh2
+Dec 30 08:11:34 web-01 sshd[1106]: Accepted password for deploy from 203.0.113.55 port 44125 ssh2
+Dec 30 08:12:04 web-01 sudo[1200]: bob : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Dec 30 08:12:41 web-01 sudo[1208]: charlie : user NOT in sudoers ; TTY=pts/2 ; PWD=/home/charlie ; USER=root ; COMMAND=/bin/systemctl restart nginx
+Dec 30 08:13:15 web-01 sshd[1250]: Failed password for invalid user test from 198.51.100.19 port 39100 ssh2
+Dec 30 08:13:19 web-01 sshd[1251]: Failed password for invalid user oracle from 198.51.100.19 port 39102 ssh2
+Dec 30 08:14:00 web-01 sshd[1280]: Accepted publickey for ops from 10.0.0.25 port 52910 ssh2

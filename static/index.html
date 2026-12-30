@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelLog — Defensive Security Log Analyzer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SentinelLog</h1>
+          <p class="subtitle">Local Defensive Security Log Analyzer &amp; Incident Triage</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="status-pill"><span class="dot"></span>Loopback Only (127.0.0.1)</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left Input & Config Panel -->
+      <aside class="panel input-panel">
+        <section class="section">
+          <h2>1. Load Logs</h2>
+          <div class="sample-buttons" id="sampleButtons"></div>
+
+          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop a log file or click to browse">
+            <input type="file" id="fileInput" accept=".log,.txt,.json,.jsonl,.csv" hidden>
+            <p class="drop-title">Drop a log file here</p>
+            <p class="drop-sub">or click to browse (.log, .txt, .jsonl — max 10 MB)</p>
+          </div>
+
+          <label class="field-label" for="logFormat">Log Format</label>
+          <select id="logFormat">
+            <option value="auto">Auto-detect (Recommended)</option>
+            <option value="access">Web Access (Nginx / Apache)</option>
+            <option value="auth">Linux Auth / SSH / Syslog</option>
+            <option value="jsonl">Structured JSON Lines (JSONL)</option>
+          </select>
+
+          <label class="field-label" for="logInput">Raw Log Data</label>
+          <textarea id="logInput" rows="10" placeholder="Paste web access logs, SSH auth logs, or JSONL application logs here..."></textarea>
+        </section>
+
+        <section class="section">
+          <h2>2. Detection Thresholds</h2>
+          <div class="threshold-grid">
+            <div>
+              <label for="cfgFailedLogin">Failed Login Limit</label>
+              <input type="number" id="cfgFailedLogin" min="2" max="1000" value="5">
+            </div>
+            <div>
+              <label for="cfgBurst">Request Burst Limit</label>
+              <input type="number" id="cfgBurst" min="5" max="10000" value="25">
+            </div>
+            <div>
+              <label for="cfgWindow">Time Window (min)</label>
+              <input type="number" id="cfgWindow" min="1" max="1440" value="5">
+            </div>
+            <div>
+              <label for="cfgErrorRatio">Error Ratio (%)</label>
+              <input type="number" id="cfgErrorRatio" min="10" max="100" value="50">
+            </div>
+            <div>
+              <label for="cfgErrorMin">Min Req for Ratio</label>
+              <input type="number" id="cfgErrorMin" min="2" max="1000" value="8">
+            </div>
+            <div>
+              <label for="cfgAppErrors">App Error Spike</label>
+              <input type="number" id="cfgAppErrors" min="2" max="1000" value="4">
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="analyzeBtn" class="btn btn-primary">Analyze Logs</button>
+            <button id="clearBtn" class="btn btn-ghost">Clear</button>
+          </div>
+          <p id="errorBanner" class="error-banner hidden" role="alert"></p>
+        </section>
+      </aside>
+
+      <!-- Main Results Panel -->
+      <section class="results-column">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Events</span>
+            <strong class="kpi-value" id="kpiTotalEvents">0</strong>
+            <span class="kpi-sub" id="kpiParsedSub">Awaiting input</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Alerts Triggered</span>
+            <strong class="kpi-value" id="kpiTotalAlerts">0</strong>
+            <span class="kpi-sub" id="kpiSeveritySub">0 critical · 0 high</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Critical / High</span>
+            <strong class="kpi-value accent-danger" id="kpiCriticalHigh">0</strong>
+            <span class="kpi-sub">Immediate triage</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Unique Sources</span>
+            <strong class="kpi-value accent-cyan" id="kpiUniqueSources">0</strong>
+            <span class="kpi-sub">Distinct IP addresses</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Error Rate</span>
+            <strong class="kpi-value accent-warn" id="kpiErrorRate">0%</strong>
+            <span class="kpi-sub" id="kpiErrorEventsSub">0 error events</span>
+          </div>
+        </div>
+
+        <!-- Tabs + Exports -->
+        <div class="toolbar panel">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="alertsTab" role="tab" aria-selected="true">Alerts &amp; Timeline</button>
+            <button class="tab" data-tab="sourcesTab" role="tab" aria-selected="false">Source IPs</button>
+            <button class="tab" data-tab="eventsTab" role="tab" aria-selected="false">Event Explorer</button>
+            <button class="tab" data-tab="rulesTab" role="tab" aria-selected="false">Detection Playbook</button>
+          </div>
+          <div class="export-actions">
+            <button id="exportJsonBtn" class="btn btn-secondary" disabled>Export JSON</button>
+            <button id="exportCsvBtn" class="btn btn-secondary" disabled>Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Alerts & Timeline Tab -->
+        <div id="alertsTab" class="tab-panel active">
+          <div class="panel chart-panel">
+            <div class="panel-header">
+              <h3>Event &amp; Suspicious Activity Timeline</h3>
+              <div class="legend">
+                <span><i class="swatch swatch-total"></i>Total Events</span>
+                <span><i class="swatch swatch-susp"></i>Suspicious / Error</span>
+              </div>
+            </div>
+            <div id="timelineContainer" class="timeline-container">
+              <p class="empty-state">Load a sample or paste logs, then click <strong>Analyze Logs</strong> to generate the timeline.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header filter-header">
+              <h3>Detected Security Alerts</h3>
+              <div class="filters">
+                <select id="severityFilter" aria-label="Filter by severity">
+                  <option value="all">All Severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+                <select id="categoryFilter" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+                <input type="search" id="alertSearch" placeholder="Search IP, rule, or detail...">
+              </div>
+            </div>
+            <div id="alertsList" class="alerts-list">
+              <p class="empty-state">No alerts yet. Run an analysis to inspect findings and defensive recommendations.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sources Tab -->
+        <div id="sourcesTab" class="tab-panel">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Top Source IPs &amp; Actors</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Source</th>
+                    <th>Events</th>
+                    <th>Errors / Fails</th>
+                    <th>Alerts</th>
+                    <th>Max Severity</th>
+                    <th>Risk Score</th>
+                  </tr>
+                </thead>
+                <tbody id="sourcesTableBody">
+                  <tr><td colspan="6" class="empty-cell">No source data analyzed yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="eventsTab" class="tab-panel">
+          <div class="panel">
+            <div class="panel-header filter-header">
+              <h3>Parsed Event Preview (first 250 lines)</h3>
+              <input type="search" id="eventSearch" placeholder="Filter events...">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th>Type</th>
+                    <th>Timestamp</th>
+                    <th>Source IP</th>
+                    <th>Level</th>
+                    <th>Summary</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody">
+                  <tr><td colspan="6" class="empty-cell">No events parsed yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detection Playbook Tab -->
+        <div id="rulesTab" class="tab-panel">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Active Defensive Detection Rules &amp; Remediation Playbook</h3>
+            </div>
+            <div id="rulesGrid" class="rules-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
